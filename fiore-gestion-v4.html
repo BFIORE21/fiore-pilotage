@@ -1060,14 +1060,17 @@ async function submitCh(){
 }
 
 // ── WHATSAPP ──
+let lastWAMsg = '';
+
 function showWA(contacts, msg) {
+  lastWAMsg = decodeURIComponent(msg);
   setTimeout(()=>{
     const ov=document.createElement('div');
     ov.className='moverlay open';
     ov.innerHTML=`<div class="modal">
       <div class="mtitle">📲 Envoyer l'alerte</div>
-      <div class="note" style="margin-bottom:12px">Ouvrez votre groupe WhatsApp "B.FIORE Commandes" et collez le message — ou envoyez à chaque personne séparément.</div>
-      <button onclick="copyMsg(decodeURIComponent('${msg}'),this)" class="btnp" style="margin-bottom:8px;background:var(--dk3);border:1px solid var(--dk3);">📋 Copier le message</button>
+      <div class="note" style="margin-bottom:12px">Copiez le message et collez-le dans votre groupe WhatsApp "B.FIORE Commandes" — ou envoyez à chaque personne séparément.</div>
+      <button onclick="copyMsg(this)" class="btnp" style="margin-bottom:8px;background:var(--dk3);border:1px solid var(--bl);">📋 Copier le message</button>
       ${contacts.map(c=>`<a href="https://wa.me/${c.num}?text=${msg}" target="_blank" style="display:block;background:#25D366;color:#fff;text-align:center;padding:12px;border-radius:8px;font-weight:600;text-decoration:none;margin-bottom:8px">${c.lbl}</a>`).join('')}
       <button class="btns" onclick="this.closest('.moverlay').remove()">Fermer</button>
     </div>`;
@@ -1076,13 +1079,31 @@ function showWA(contacts, msg) {
   },300);
 }
 
-function copyMsg(text, btn) {
-  navigator.clipboard.writeText(text).then(()=>{
+function copyMsg(btn) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(lastWAMsg).then(()=>{
+      btn.textContent='✅ Message copié !';
+      setTimeout(()=>btn.textContent='📋 Copier le message',2000);
+    }).catch(()=>fallbackCopy(btn));
+  } else {
+    fallbackCopy(btn);
+  }
+}
+
+function fallbackCopy(btn) {
+  const ta = document.createElement('textarea');
+  ta.value = lastWAMsg;
+  ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0;';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try {
+    document.execCommand('copy');
     btn.textContent='✅ Message copié !';
     setTimeout(()=>btn.textContent='📋 Copier le message',2000);
-  }).catch(()=>{
-    btn.textContent='⚠ Copiez manuellement';
-  });
+  } catch(e) {
+    btn.textContent='⚠ Sélectionnez et copiez manuellement';
+  }
+  document.body.removeChild(ta);
 }
 
 // ── TOAST ──
