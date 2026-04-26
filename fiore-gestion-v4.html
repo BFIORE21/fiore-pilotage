@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>B.FIORE — Pilotage</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bl:#1A8FE3; --bl2:#4DAAEE;
+  --dk:#0F1115; --dk2:#1A1D24; --dk3:#252830;
+  --sa:#F0F4FF; --sa2:#DEE6F8;
+  --gn:#1A7A4A; --gn2:#22A863;
+  --rd:#C0271A; --rd2:#E84040;
+  --yw:#F0A500; --mu:#606880; --mu2:#8A96B0;
+  --bbg2:#EBF4FD; --gbg:#EAF5EF; --rbg:#FAEAEA; --ybg:#FFF8E6; --bbg:#E6F2FC;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--dk);color:var(--sa);min-height:100vh;max-width:430px;margin:0 auto;padding-bottom:84px;}
+
+/* HEADER */
+.hdr{background:var(--dk2);padding:14px 16px 10px;border-bottom:2px solid var(--bl);position:sticky;top:0;z-index:100;}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;}
+.logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:900;color:var(--bl);}
+.logo span{color:var(--sa);}
+.role-wrap{display:flex;gap:4px;}
+.rbtn{font-family:'DM Mono',monospace;font-size:9px;font-weight:500;padding:4px 8px;border-radius:4px;border:1px solid var(--mu);background:transparent;color:var(--mu);cursor:pointer;transition:all .2s;}
+.rbtn.active{background:var(--bl);border-color:var(--bl);color:#fff;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--dk2);border-top:1px solid var(--dk3);display:grid;z-index:100;}
+.nitem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 13px;cursor:pointer;border-top:2px solid transparent;font-size:10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+.nitem .ic{font-size:17px;}
+.nitem.active{color:var(--bl);border-top-color:var(--bl);}
+
+/* SECTIONS */
+.sec{display:none;padding:14px 15px;}
+.sec.active{display:block;}
+
+/* CARDS */
+.card{background:var(--dk2);border-radius:10px;padding:13px;margin-bottom:11px;border:1px solid var(--dk3);}
+.ctitle{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:var(--sa);margin-bottom:10px;}
+
+/* FORM ELEMENTS */
+.flabel{font-size:10px;font-weight:600;color:var(--mu2);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;display:block;}
+.finput,.fselect,.ftextarea{width:100%;background:var(--dk);border:1.5px solid var(--dk3);border-radius:8px;color:var(--sa);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 13px;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--bl);}
+.fselect option{background:var(--dk);}
+.ftextarea{resize:vertical;min-height:68px;}
+.fgroup{margin-bottom:12px;}
+
+/* BUTTONS */
+.btnp{background:var(--bl);color:#fff;width:100%;padding:13px;border-radius:10px;font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:'Syne',sans-serif;letter-spacing:.3px;transition:all .2s;margin-top:5px;}
+.btnp:hover{background:var(--bl2);}
+.btnp:active{transform:scale(.97);}
+.btns{background:transparent;color:var(--sa);width:100%;padding:11px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid var(--dk3);cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:5px;}
+.btnsave{background:var(--bl);color:#fff;border:none;border-radius:7px;font-family:'Syne',sans-serif;font-size:12px;font-weight:800;padding:10px 13px;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.btnsave:active{transform:scale(.96);}
+.btnval{background:var(--gn);color:#fff;border:none;border-radius:7px;padding:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btnref{background:rgba(192,39,26,.15);color:var(--rd2);border:1px solid rgba(192,39,26,.3);border-radius:7px;padding:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+/* PROGRESS */
+.pbwrap{background:var(--dk);border-radius:4px;height:5px;overflow:hidden;}
+.pb{height:100%;border-radius:4px;transition:width .6s ease;}
+.pb.gn{background:var(--gn2);}
+.pb.yw{background:var(--yw);}
+.pb.rd{background:var(--rd2);}
+.pb.or{background:var(--bl);}
+
+/* ROW */
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;}
+.row .lbl{color:var(--mu2);}
+.row .val{font-family:'DM Mono',monospace;font-size:12px;color:var(--sa);font-weight:500;}
+.row .big{font-family:'DM Mono',monospace;font-size:17px;color:var(--bl);font-weight:500;}
+
+/* ALERT BOX */
+.abox{border-radius:8px;padding:9px 11px;margin-bottom:9px;font-size:11px;line-height:1.5;}
+.abox.gn{background:rgba(34,168,99,.12);border:1px solid rgba(34,168,99,.3);color:var(--gn2);}
+.abox.or{background:rgba(26,143,227,.10);border:1px solid rgba(26,143,227,.3);color:var(--bl2);}
+.abox.rd{background:rgba(192,39,26,.12);border:1px solid rgba(192,39,26,.3);color:var(--rd2);}
+.abox.yw{background:rgba(240,165,0,.12);border:1px solid rgba(240,165,0,.3);color:var(--yw);}
+
+/* BADGE */
+.badge{font-family:'DM Mono',monospace;font-size:9px;padding:3px 7px;border-radius:20px;white-space:nowrap;}
+.bp{background:rgba(240,165,0,.15);color:var(--yw);border:1px solid rgba(240,165,0,.3);}
+.bv{background:rgba(34,168,99,.15);color:var(--gn2);border:1px solid rgba(34,168,99,.3);}
+.br{background:rgba(192,39,26,.15);color:var(--rd2);border:1px solid rgba(192,39,26,.3);}
+.bu{background:rgba(232,80,10,.2);color:var(--bl2);border:1px solid rgba(232,80,10,.4);}
+
+/* NOTE */
+.note{background:rgba(232,80,10,.08);border-left:3px solid var(--bl);border-radius:0 7px 7px 0;padding:9px 11px;font-size:11px;color:var(--sa);margin-bottom:12px;line-height:1.5;}
+
+/* SEC TITLE */
+.stitle{font-family:'Syne',sans-serif;font-size:10px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:1.4px;margin-bottom:9px;}
+
+/* DIVIDER */
+.div{border:none;border-top:1px solid var(--dk3);margin:12px 0;}
+
+/* WEEK NAV */
+.wnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.wbtn{background:var(--dk3);border:none;color:var(--sa);font-size:18px;padding:6px 12px;border-radius:6px;cursor:pointer;}
+.wlbl{font-family:'DM Mono',monospace;font-size:11px;color:var(--mu2);text-align:center;line-height:1.4;}
+.wlbl strong{display:block;font-size:13px;color:var(--sa);}
+
+/* MODAL */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:flex-end;}
+.moverlay.open{display:flex;}
+.modal{background:var(--dk2);border-radius:16px 16px 0 0;padding:18px;width:100%;max-height:88vh;overflow-y:auto;border-top:2px solid var(--bl);}
+.mtitle{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:14px;}
+
+/* URGENCE */
+.ugrp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.ubtn{padding:9px 4px;text-align:center;border-radius:7px;font-size:11px;font-weight:600;border:1px solid var(--dk3);background:transparent;color:var(--mu);cursor:pointer;}
+.ubtn.sn{background:rgba(34,168,99,.15);border-color:var(--gn2);color:var(--gn2);}
+.ubtn.su{background:rgba(240,165,0,.15);border-color:var(--yw);color:var(--yw);}
+.ubtn.ss{background:rgba(232,80,10,.2);border-color:var(--bl);color:var(--bl2);}
+
+/* CMD CARD */
+.ccard{background:var(--dk2);border-radius:10px;padding:13px;margin-bottom:9px;border:1px solid var(--dk3);}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.ctit{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.csub{font-size:10px;color:var(--mu2);margin-top:2px;font-family:'DM Mono',monospace;}
+.cdet{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;}
+.cdet .l{color:var(--mu2);}
+.cdet .v{color:var(--sa);font-weight:500;}
+.camt{font-family:'DM Mono',monospace;font-size:13px;color:var(--bl);}
+.bgrp{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;}
+
+/* CHANTIER */
+.chitem{background:var(--dk2);border-radius:10px;padding:13px;margin-bottom:9px;border:1px solid var(--dk3);}
+.chname{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.chmeta{font-size:10px;color:var(--mu2);margin-top:3px;font-family:'DM Mono',monospace;}
+.chamts{display:flex;gap:10px;margin-top:8px;}
+.chab{flex:1;}
+.chal{font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.4px;}
+.chav{font-family:'DM Mono',monospace;font-size:12px;color:var(--sa);margin-top:1px;}
+.chav.ov{color:var(--rd2);}
+.chav.ok{color:var(--gn2);}
+
+/* TOAST */
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--gn);color:#fff;padding:10px 18px;border-radius:9px;font-weight:600;font-size:12px;z-index:999;transition:transform .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.err{background:var(--rd);}
+
+/* EMPTY */
+.empty{text-align:center;padding:30px 16px;color:var(--mu);}
+.eic{font-size:30px;margin-bottom:7px;}
+
+/* KPI GRID */
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px;}
+.kcard{background:var(--dk2);border-radius:9px;padding:12px;border:1px solid var(--dk3);}
+.klbl{font-size:9px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.kval{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--sa);}
+.kval.or{color:var(--bl);}
+.kval.gn{color:var(--gn2);}
+.kval.rd{color:var(--rd2);}
+
+/* INPUT ROW */
+.irow{display:flex;gap:8px;margin-bottom:9px;align-items:flex-end;}
+.igrp{flex:1;}
+
+/* NOTIF DOT */
+.ndot{display:inline-block;width:7px;height:7px;background:var(--bl);border-radius:50%;margin-left:3px;vertical-align:middle;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* CA ENTRY TABLE */
+.ca-table{width:100%;border-collapse:collapse;}
+.ca-table th{font-size:10px;color:var(--mu2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:6px 8px;text-align:left;border-bottom:1px solid var(--dk3);}
+.ca-table td{padding:6px 8px;border-bottom:1px solid rgba(44,37,16,.5);}
+.ca-table tr:last-child td{border-bottom:none;}
+.ca-inp{width:90px;background:var(--dk);border:1px solid var(--dk3);border-radius:6px;color:var(--sa);font-family:'DM Mono',monospace;font-size:13px;padding:7px 9px;outline:none;}
+.ca-inp:focus{border-color:var(--bl);}
+.ca-name{font-size:12px;color:var(--sa);font-weight:600;}
+.ca-ch{font-size:10px;color:var(--mu2);}
+
+/* HISTORY ROW */
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--dk3);}
+.hrow:last-child{border-bottom:none;}
+.hlbl{font-size:11px;color:var(--mu2);font-family:'DM Mono',monospace;}
+.hval{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-row">
+    <div class="logo">B.<span>FIORE</span> — Pilotage</div>
+    <div class="role-wrap" id="role-wrap"></div>
+  </div>
+</div>
+
+<!-- ══ SECTION CA ══ -->
+<div class="sec active" id="sec-ca">
+
+  <!-- VUE CHEF -->
+  <div id="v-chef-ca">
+    <div class="wnav">
+      <button class="wbtn" onclick="chgWeek(-1)">‹</button>
+      <div class="wlbl" id="wlbl"></div>
+      <button class="wbtn" onclick="chgWeek(1)">›</button>
+    </div>
+
+    <div class="stitle">Résultats semaine</div>
+    <div class="card">
+      <div id="chef-week-grid"></div>
+    </div>
+
+    <div class="stitle">Cumul mensuel</div>
+    <div class="card">
+      <div id="chef-month"></div>
+    </div>
+
+    <div class="stitle">Historique</div>
+    <div class="card">
+      <div id="chef-history"></div>
+    </div>
+  </div>
+
+  <!-- VUE ANNABELLE -->
+  <div id="v-anna-ca" style="display:none">
+    <div class="note">📝 Saisissez le CA facturé aujourd'hui, par technicien. Si un chantier est partagé, renseignez-le en global.</div>
+
+    <div class="wnav">
+      <button class="wbtn" onclick="chgWeek(-1)">‹</button>
+      <div class="wlbl" id="wlbl-anna"></div>
+      <button class="wbtn" onclick="chgWeek(1)">›</button>
+    </div>
+
+    <div class="stitle">Saisie du jour</div>
+    <div class="card">
+      <div class="fgroup">
+        <label class="flabel">Date</label>
+        <input type="date" class="finput" id="anna-date">
+      </div>
+      <table class="ca-table">
+        <thead><tr><th>Technicien</th><th>CA HT (€)</th><th>Chantier</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="ca-name">Florent</div></td>
+            <td><input type="number" class="ca-inp" id="ca-florent" placeholder="0"></td>
+            <td><select class="fselect" id="ch-florent" style="font-size:11px;padding:6px;"><option value="">—</option></select></td>
+          </tr>
+          <tr>
+            <td><div class="ca-name">Bruno</div></td>
+            <td><input type="number" class="ca-inp" id="ca-bruno" placeholder="0"></td>
+            <td><select class="fselect" id="ch-bruno" style="font-size:11px;padding:6px;"><option value="">—</option></select></td>
+          </tr>
+          <tr>
+            <td><div class="ca-name">Baptiste</div></td>
+            <td><input type="number" class="ca-inp" id="ca-baptiste" placeholder="0"></td>
+            <td><select class="fselect" id="ch-baptiste" style="font-size:11px;padding:6px;"><option value="">—</option></select></td>
+          </tr>
+          <tr>
+            <td><div class="ca-name" style="color:var(--mu2)">Partagé</div><div class="ca-ch">équipe</div></td>
+            <td><input type="number" class="ca-inp" id="ca-partage" placeholder="0"></td>
+            <td><select class="fselect" id="ch-partage" style="font-size:11px;padding:6px;"><option value="">—</option></select></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btnp" onclick="saveDay()" style="margin-top:10px">✓ Enregistrer cette saisie</button>
+    </div>
+
+    <div class="stitle">Cumul semaine en cours</div>
+    <div class="card">
+      <div id="anna-week-cumul"></div>
+    </div>
+
+    <div class="stitle">Saisies récentes</div>
+    <div class="card">
+      <div id="anna-recent"></div>
+    </div>
+  </div>
+
+  <!-- VUE SALARIÉ = accès interdit ici, redirigé vers commandes -->
+  <div id="v-sal-ca" style="display:none">
+    <div class="note" style="margin-top:20px">👷 Votre espace : faites vos demandes de matériel dans l'onglet Commandes.</div>
+    <button class="btnp" onclick="showSec('cmd')">→ Aller aux commandes</button>
+  </div>
+
+</div>
+
+<!-- ══ SECTION COMMANDES ══ -->
+<div class="sec" id="sec-cmd">
+
+  <!-- CHEF -->
+  <div id="v-chef-cmd">
+    <div class="stitle">En attente <span class="ndot" id="ndot"></span></div>
+    <div id="pending-list"></div>
+
+    <div class="div"></div>
+    <div class="stitle">Achats validés — semaine</div>
+    <div class="card"><div id="achats-week"></div></div>
+
+    <div class="div"></div>
+    <div class="stitle">Historique récent</div>
+    <div id="history-cmd"></div>
+  </div>
+
+  <!-- ANNABELLE -->
+  <div id="v-anna-cmd" style="display:none">
+    <div class="note">💡 Les commandes de Florent et Bruno apparaissent ici pour information. Seul Baptiste peut valider.</div>
+    <div id="anna-cmd-list"></div>
+  </div>
+
+  <!-- SALARIÉ -->
+  <div id="v-sal-cmd" style="display:none">
+    <div class="note">💡 Toute commande est validée par Baptiste avant l'appel fournisseur.</div>
+    <div class="fgroup">
+      <label class="flabel">Je suis</label>
+      <select class="fselect" id="sal-name" onchange="currentSal=this.value">
+        <option>Florent</option>
+        <option>Bruno</option>
+      </select>
+    </div>
+    <button class="btnp" onclick="openM('m-cmd')">+ Nouvelle demande de matériel</button>
+    <div class="div"></div>
+    <div class="stitle">Mes demandes</div>
+    <div id="my-cmd-list"></div>
+  </div>
+
+</div>
+
+<!-- ══ SECTION CHANTIERS ══ -->
+<div class="sec" id="sec-ch">
+  <!-- Chef : lecture seule -->
+  <div id="v-chef-ch">
+    <div class="stitle">Chantiers actifs</div>
+    <div id="ch-list"></div>
+    <div class="note" style="margin-top:4px">💡 Les chantiers sont créés et gérés par Annabelle.</div>
+  </div>
+  <!-- Annabelle : lecture + création -->
+  <div id="v-anna-ch" style="display:none">
+    <div class="stitle">Chantiers actifs</div>
+    <div id="ch-list-anna"></div>
+    <button class="btnp" onclick="openM('m-ch')">+ Nouveau chantier</button>
+  </div>
+  <!-- Salarié : pas accès (redirigé par nav) -->
+</div>
+
+<!-- ══ SECTION TABLEAU ══ -->
+<div class="sec" id="sec-tb">
+  <div class="kgrid">
+    <div class="kcard"><div class="klbl">CA mois</div><div class="kval or" id="tb-ca">—</div></div>
+    <div class="kcard"><div class="klbl">Obj. MO/mois</div><div class="kval">17 400 €</div></div>
+    <div class="kcard"><div class="klbl">Achats sem.</div><div class="kval rd" id="tb-ach">—</div></div>
+    <div class="kcard"><div class="klbl">Taux cible</div><div class="kval gn">75 €/h</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">CA vs objectif mensuel MO</div>
+    <div id="tb-prog"></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">Objectifs à 75 € HT</div>
+    <div class="row"><div class="lbl">Florent — 24h/sem</div><div class="val">1 800 € HT/sem</div></div>
+    <div class="row"><div class="lbl">Bruno — 24h/sem</div><div class="val">1 800 € HT/sem</div></div>
+    <div class="row"><div class="lbl">Baptiste — 10h/sem (40% terrain)</div><div class="val">750 € HT/sem</div></div>
+    <div class="row" style="border-top:1px solid var(--dk3);padding-top:7px;margin-top:4px">
+      <div class="lbl" style="font-weight:700;color:var(--sa)">Total MO / semaine</div>
+      <div class="val" style="color:var(--bl);font-weight:700">4 350 €</div>
+    </div>
+    <div class="row"><div class="lbl" style="font-style:italic">+ Déplacements est.</div><div class="val" style="color:var(--mu2)">~440 €</div></div>
+  </div>
+
+  <div class="card">
+    <div class="ctitle">Points de vigilance</div>
+    <div class="row"><div class="lbl">Taux horaire actuel</div><div class="val" style="color:var(--rd2)">55 € HT</div></div>
+    <div class="row"><div class="lbl">Taux cible</div><div class="val" style="color:var(--gn2)">75 € HT</div></div>
+    <div class="row"><div class="lbl">Stock à facturer</div><div class="val" style="color:var(--yw)">~104 095 €</div></div>
+    <div class="row"><div class="lbl">Créances douteuses</div><div class="val" style="color:var(--rd2)">32 280 €</div></div>
+    <div class="row"><div class="lbl">Seuil rentabilité/mois</div><div class="val">63 000 €</div></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav" id="bnav"></nav>
+
+<!-- MODAL COMMANDE -->
+<div class="moverlay" id="m-cmd">
+  <div class="modal">
+    <div class="mtitle">Demande de matériel</div>
+    <div class="fgroup">
+      <label class="flabel">Chantier</label>
+      <select class="fselect" id="req-ch" onchange="onChantierChange(this.value)" style="margin-bottom:6px"></select>
+      <input type="text" class="finput" id="req-ch-libre" placeholder="Précisez le chantier..." style="display:none">
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Article</label>
+      <input type="text" class="finput" id="req-art" placeholder="ex: Chaudière Viessmann 24kW">
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Quantité</label>
+      <input type="text" class="finput" id="req-qte" placeholder="ex: 2 unités">
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Fournisseur</label>
+      <select class="fselect" id="req-four">
+        <option>Pagot</option><option>Verney</option><option>Sider</option><option>Yesss</option><option>Autre</option>
+      </select>
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Montant estimé (€ HT)</label>
+      <input type="number" class="finput" id="req-amt" placeholder="ex: 450">
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Urgence</label>
+      <div class="ugrp">
+        <button class="ubtn" onclick="selUrg('n',this)">✅ Normal</button>
+        <button class="ubtn" onclick="selUrg('u',this)">⚠️ Urgent</button>
+        <button class="ubtn" onclick="selUrg('s',this)">🔴 Bloqué</button>
+      </div>
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Note</label>
+      <textarea class="ftextarea" id="req-note" placeholder="Précisions..."></textarea>
+    </div>
+    <button class="btnp" onclick="submitCmd()">Envoyer</button>
+    <button class="btns" onclick="closeM('m-cmd')">Annuler</button>
+  </div>
+</div>
+
+<!-- MODAL CHANTIER -->
+<div class="moverlay" id="m-ch">
+  <div class="modal">
+    <div class="mtitle">Nouveau chantier</div>
+    <div class="fgroup"><label class="flabel">Nom</label><input type="text" class="finput" id="ch-nom" placeholder="ex: DUPONT — Salle de bain"></div>
+    <div class="fgroup"><label class="flabel">Client</label><input type="text" class="finput" id="ch-cli"></div>
+    <div class="fgroup"><label class="flabel">Devis HT (€)</label><input type="number" class="finput" id="ch-dev" placeholder="ex: 8500"></div>
+    <div class="fgroup"><label class="flabel">Budget matériaux HT (€)</label><input type="number" class="finput" id="ch-bud" placeholder="ex: 3000"></div>
+    <div class="fgroup">
+      <label class="flabel">Technicien</label>
+      <select class="fselect" id="ch-tec">
+        <option>Baptiste</option><option>Florent</option><option>Bruno</option>
+        <option>Baptiste + Florent</option><option>Baptiste + Bruno</option><option>Florent + Bruno</option>
+      </select>
+    </div>
+    <button class="btnp" onclick="submitCh()">Créer</button>
+    <button class="btns" onclick="closeM('m-ch')">Annuler</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════════
+const API = 'https://script.google.com/macros/s/AKfycbxiLGZ2SNNajADqhRyTnMbaVb85U_g8tXfoFT1gLizK9K1trcbmH2IfXvsBMXe8zpGEVA/exec';
+
+const OBJ = {
+  Florent:  {sem:1800, mois:7200,  h:24},
+  Bruno:    {sem:1800, mois:7200,  h:24},
+  Baptiste: {sem:750,  mois:3000,  h:10},
+};
+const OBJ_SEM  = 4350;
+const OBJ_MOIS = 17400;
+
+// Rôles disponibles : chef | annabelle | salarie
+const ROLES = [
+  {id:'chef',     label:'Chef'},
+  {id:'annabelle',label:'Annabelle'},
+  {id:'salarie',  label:'Salarié'},
+];
+
+// Nav tabs par rôle
+const NAV = {
+  chef:      [{id:'ca',ic:'📈',lbl:'CA'},{id:'cmd',ic:'📦',lbl:'Commandes'},{id:'ch',ic:'🏗️',lbl:'Chantiers'},{id:'tb',ic:'📊',lbl:'Tableau'}],
+  annabelle: [{id:'ca',ic:'✏️',lbl:'Saisie CA'},{id:'cmd',ic:'📦',lbl:'Commandes'},{id:'ch',ic:'🏗️',lbl:'Chantiers'}],
+  salarie:   [{id:'cmd',ic:'📦',lbl:'Commandes'}],
+};
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let role = 'chef';
+let currentSal = 'Florent';
+let selUrg_val = 'n';
+let weekOffset = 0;
+
+// Data
+let caData   = {};   // { "2026-W18": { Florent:1800, Bruno:2100, Baptiste:750, entries:[{date,Florent,Bruno,Baptiste,Partage,chantiers}] } }
+let cmds     = [];
+let chantiers= [];
+let nextCmdId= Date.now();
+let nextChId = Date.now()+1;
+
+// ══════════════════════════════════════════════
+// API
+// ══════════════════════════════════════════════
+async function apiPost(action, payload={}) {
+  try {
+    const r = await fetch(API, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({action,payload})
+    });
+    // no-cors returns opaque response — assume success
+    return {success:true};
+  } catch(e) { console.error('apiPost',e); return {error:e.toString()}; }
+}
+async function apiGet(action) {
+  try {
+    const r = await fetch(`${API}?action=${action}`,{mode:'cors'});
+    return await r.json();
+  } catch(e) {
+    // Fallback no-cors pour iOS
+    try {
+      const r2 = await fetch(`${API}?action=${action}`);
+      return await r2.json();
+    } catch(e2) { console.error('apiGet',e2); return {error:e2.toString()}; }
+  }
+}
+
+async function loadAll() {
+  showLoader(true);
+  try {
+    const [ca, cmd, ch] = await Promise.all([apiGet('loadCA'), apiGet('loadCommandes'), apiGet('loadChantiers')]);
+    if (ca.success  && ca.data)  caData    = ca.data;
+    if (cmd.success && cmd.data && cmd.data.length) {
+      cmds = cmd.data;
+      nextCmdId = Math.max(...cmds.map(c=>Number(c.id)||0))+1;
+    }
+    if (ch.success  && ch.data  && ch.data.length) {
+      chantiers = ch.data;
+      nextChId  = Math.max(...chantiers.map(c=>Number(c.id)||0))+1;
+    }
+  } catch(e) { console.error(e); }
+  showLoader(false);
+  render();
+}
+
+function showLoader(v) {
+  let el = document.getElementById('loader');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loader';
+    el.style.cssText='position:fixed;inset:0;background:rgba(17,16,8,.88);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
+    el.innerHTML='<div style="font-size:26px">⏳</div><div style="font-family:Syne,sans-serif;font-size:14px;font-weight:800;color:#1A8FE3">Connexion au Sheet…</div>';
+    document.body.appendChild(el);
+  }
+  el.style.display = v ? 'flex' : 'none';
+}
+
+// ══════════════════════════════════════════════
+// WEEK UTILS
+// ══════════════════════════════════════════════
+function weekKey(off=0) {
+  const d = new Date(); d.setDate(d.getDate()+off*7);
+  const jan1 = new Date(d.getFullYear(),0,1);
+  const wn = Math.ceil(((d-jan1)/864e5+jan1.getDay()+1)/7);
+  return `${d.getFullYear()}-W${String(wn).padStart(2,'0')}`;
+}
+function weekDates(off=0) {
+  const d=new Date(); d.setDate(d.getDate()+off*7);
+  const day=d.getDay()||7;
+  const mon=new Date(d); mon.setDate(d.getDate()-day+1);
+  const fri=new Date(mon); fri.setDate(mon.getDate()+4);
+  const f=dt=>`${dt.getDate().toString().padStart(2,'0')}/${(dt.getMonth()+1).toString().padStart(2,'0')}`;
+  return `${f(mon)} → ${f(fri)}`;
+}
+function weekLbl(off=0) {
+  if(off===0) return 'Cette semaine';
+  if(off===-1) return 'Semaine dernière';
+  if(off<0) return `Il y a ${-off} semaines`;
+  return `Dans ${off} semaine(s)`;
+}
+function monthKey(off=0) {
+  const d=new Date(); d.setDate(d.getDate()+off*7);
+  return `${d.getFullYear()}-${d.getMonth()}`;
+}
+function isCurMonth(off) { return monthKey(off)===monthKey(0); }
+
+function weekTotal(wk) {
+  const d = caData[wk]||{};
+  return (d.Florent||0)+(d.Bruno||0)+(d.Baptiste||0)+(d.Partage||0);
+}
+function monthTotals() {
+  const t={Florent:0,Bruno:0,Baptiste:0,Partage:0,total:0};
+  for(let i=-12;i<=0;i++){
+    if(!isCurMonth(i)) continue;
+    const d=caData[weekKey(i)]||{};
+    t.Florent+=(d.Florent||0); t.Bruno+=(d.Bruno||0);
+    t.Baptiste+=(d.Baptiste||0); t.Partage+=(d.Partage||0);
+  }
+  t.total=t.Florent+t.Bruno+t.Baptiste+t.Partage;
+  return t;
+}
+
+// ══════════════════════════════════════════════
+// ROLE & NAV
+// ══════════════════════════════════════════════
+function buildRoleToggle() {
+  document.getElementById('role-wrap').innerHTML = ROLES.map(r=>
+    `<button class="rbtn ${role===r.id?'active':''}" onclick="setRole('${r.id}')">${r.label}</button>`
+  ).join('');
+}
+
+function buildNav() {
+  const tabs = NAV[role]||NAV.chef;
+  const nav = document.getElementById('bnav');
+  nav.style.gridTemplateColumns = `repeat(${tabs.length},1fr)`;
+  nav.innerHTML = tabs.map(t=>
+    `<div class="nitem" id="nav-${t.id}" onclick="showSec('${t.id}')"><span class="ic">${t.ic}</span>${t.lbl}</div>`
+  ).join('');
+  // Activer le premier onglet du rôle
+  const first = tabs[0].id;
+  setTimeout(()=>showSec(first),0);
+}
+
+function setRole(r) {
+  role=r;
+  buildRoleToggle();
+  buildNav();
+  render();
+}
+
+function showSec(id) {
+  ['ca','cmd','ch','tb'].forEach(s=>{
+    const el=document.getElementById('sec-'+s);
+    if(el) el.classList.toggle('active', s===id);
+    const n=document.getElementById('nav-'+s);
+    if(n) n.classList.toggle('active', s===id);
+  });
+  render();
+}
+
+function chgWeek(d) {
+  weekOffset+=d;
+  if(weekOffset>0) weekOffset=0;
+  render();
+}
+
+// ══════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════
+function render() {
+  renderCA();
+  renderCmds();
+  renderChantiers();
+  renderTableau();
+}
+
+// ── CA ──
+function renderCA() {
+  const isChef = role==='chef';
+  const isAnna = role==='annabelle';
+  const isSal  = role==='salarie';
+  document.getElementById('v-chef-ca').style.display = isChef?'block':'none';
+  document.getElementById('v-anna-ca').style.display = isAnna?'block':'none';
+  document.getElementById('v-sal-ca').style.display  = isSal ?'block':'none';
+
+  const wk = weekKey(weekOffset);
+  const wd = caData[wk]||{Florent:0,Bruno:0,Baptiste:0,Partage:0};
+  const tot= weekTotal(wk);
+  const pctEq = Math.min(100,Math.round(tot/OBJ_SEM*100));
+  const barCls= pctEq>=100?'gn':pctEq>=70?'yw':'rd';
+  const alertCls= pctEq>=100?'gn':pctEq>=70?'or':'rd';
+  const alertMsg= pctEq>=100?'✅ Objectif semaine atteint !'
+    : `${(OBJ_SEM-tot).toLocaleString('fr')} € restants pour atteindre l'objectif.`;
+
+  // ── CHEF ──
+  if(isChef) {
+    const wlbl=document.getElementById('wlbl');
+    if(wlbl) wlbl.innerHTML=`<strong>${weekLbl(weekOffset)}</strong>${weekDates(weekOffset)}`;
+
+    // Grille semaine
+    const grid=document.getElementById('chef-week-grid');
+    if(grid) grid.innerHTML=`
+      ${['Florent','Bruno','Baptiste'].map(n=>{
+        const v=wd[n]||0, o=OBJ[n], p=Math.min(100,Math.round(v/o.sem*100));
+        const c=p>=100?'gn':p>=70?'yw':'rd';
+        return `<div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
+            <span style="font-size:12px;font-weight:600;color:var(--sa)">${n}</span>
+            <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--${c==='gn'?'gn2':c==='yw'?'yw':'rd2'})">${v.toLocaleString('fr')} € <span style="font-size:10px;color:var(--mu)">/ ${o.sem.toLocaleString('fr')}</span></span>
+          </div>
+          <div class="pbwrap"><div class="pb ${c}" style="width:${p}%"></div></div>
+          <div style="font-size:9px;color:var(--mu);margin-top:2px">${p}% — obj ${o.sem.toLocaleString('fr')} €/sem · ${o.mois.toLocaleString('fr')} €/mois</div>
+        </div>`;
+      }).join('')}
+      ${wd.Partage?`<div class="row"><div class="lbl">CA partagé</div><div class="val">${(wd.Partage||0).toLocaleString('fr')} €</div></div>`:''}
+      <div style="border-top:1px solid var(--dk3);padding-top:9px;margin-top:4px">
+        <div class="row"><div class="lbl" style="font-weight:700;color:var(--sa)">Total équipe</div><div class="big">${tot.toLocaleString('fr')} €</div></div>
+        <div class="pbwrap" style="margin:5px 0"><div class="pb ${barCls}" style="width:${pctEq}%"></div></div>
+        <div class="abox ${alertCls}" style="margin-top:7px">${alertMsg}</div>
+      </div>
+    `;
+
+    // Cumul mensuel
+    const mt=monthTotals();
+    const pm=Math.min(100,Math.round(mt.total/OBJ_MOIS*100));
+    const bm=pm>=100?'gn':pm>=70?'yw':'rd';
+    const mc=document.getElementById('chef-month');
+    if(mc) mc.innerHTML=`
+      <div class="row"><div class="lbl">Florent</div><div class="val">${mt.Florent.toLocaleString('fr')} € <span style="color:var(--mu);font-size:10px">/ 7 200</span></div></div>
+      <div class="row"><div class="lbl">Bruno</div><div class="val">${mt.Bruno.toLocaleString('fr')} € <span style="color:var(--mu);font-size:10px">/ 7 200</span></div></div>
+      <div class="row"><div class="lbl">Baptiste</div><div class="val">${mt.Baptiste.toLocaleString('fr')} € <span style="color:var(--mu);font-size:10px">/ 3 000</span></div></div>
+      ${mt.Partage?`<div class="row"><div class="lbl">Partagé</div><div class="val">${mt.Partage.toLocaleString('fr')} €</div></div>`:''}
+      <div style="border-top:1px solid var(--dk3);padding-top:8px;margin-top:4px">
+        <div class="row"><div class="lbl" style="font-weight:700;color:var(--sa)">Total mois</div><div class="big">${mt.total.toLocaleString('fr')} € <span style="font-size:11px;color:var(--mu)">/ ${OBJ_MOIS.toLocaleString('fr')}</span></div></div>
+        <div class="pbwrap" style="margin:5px 0"><div class="pb ${bm}" style="width:${pm}%"></div></div>
+        <div style="font-size:9px;color:var(--mu)">${pm}% de l'objectif MO mensuel</div>
+      </div>
+    `;
+
+    // Historique
+    const hEl=document.getElementById('chef-history');
+    if(hEl) {
+      const keys=Object.keys(caData).sort().reverse().slice(0,8);
+      hEl.innerHTML = !keys.length ? '<div class="empty"><div class="eic">📊</div><div>Aucune donnée</div></div>'
+        : keys.map(k=>{
+          const t=weekTotal(k);
+          const p=Math.round(t/OBJ_SEM*100);
+          const c=p>=100?'var(--gn2)':p>=70?'var(--yw)':'var(--rd2)';
+          return `<div class="hrow"><div class="hlbl">${k}</div><div class="hval" style="color:${c}">${t.toLocaleString('fr')} € <span style="font-size:9px;color:var(--mu)">(${p}%)</span></div></div>`;
+        }).join('');
+    }
+  }
+
+  // ── ANNABELLE ──
+  if(isAnna) {
+    const wlbl=document.getElementById('wlbl-anna');
+    if(wlbl) wlbl.innerHTML=`<strong>${weekLbl(weekOffset)}</strong>${weekDates(weekOffset)}`;
+
+    // Init date du jour
+    const di=document.getElementById('anna-date');
+    if(di && !di.value) di.value=new Date().toISOString().slice(0,10);
+
+    // Remplir les selects chantiers
+    const chOpts='<option value="">— chantier —</option>'+chantiers.map(c=>`<option>${c.nom}</option>`).join('');
+    ['florent','bruno','baptiste','partage'].forEach(n=>{
+      const el=document.getElementById('ch-'+n);
+      if(el && !el.innerHTML.includes('chantier')) el.innerHTML=chOpts;
+    });
+
+    // Cumul semaine annabelle
+    const ac=document.getElementById('anna-week-cumul');
+    if(ac) ac.innerHTML=`
+      <div class="row"><div class="lbl">Florent</div><div class="val">${(wd.Florent||0).toLocaleString('fr')} €</div></div>
+      <div class="row"><div class="lbl">Bruno</div><div class="val">${(wd.Bruno||0).toLocaleString('fr')} €</div></div>
+      <div class="row"><div class="lbl">Baptiste</div><div class="val">${(wd.Baptiste||0).toLocaleString('fr')} €</div></div>
+      ${wd.Partage?`<div class="row"><div class="lbl">Partagé</div><div class="val">${(wd.Partage||0).toLocaleString('fr')} €</div></div>`:''}
+      <div style="border-top:1px solid var(--dk3);padding-top:7px;margin-top:4px">
+        <div class="row"><div class="lbl" style="font-weight:700;color:var(--sa)">Total semaine</div><div class="big">${tot.toLocaleString('fr')} €</div></div>
+        <div class="pbwrap" style="margin:5px 0"><div class="pb ${barCls}" style="width:${pctEq}%"></div></div>
+        <div style="font-size:9px;color:var(--mu)">${pctEq}% de l'objectif équipe (${OBJ_SEM.toLocaleString('fr')} €)</div>
+      </div>
+    `;
+
+    // Saisies récentes
+    const entries = (wd.entries||[]).slice().reverse();
+    const ar=document.getElementById('anna-recent');
+    if(ar) ar.innerHTML = !entries.length ? '<div class="empty"><div class="eic">✏️</div><div>Aucune saisie cette semaine</div></div>'
+      : entries.map(e=>`
+        <div class="hrow">
+          <div><div class="hlbl">${e.date||''}</div><div style="font-size:10px;color:var(--mu)">${[e.chF,e.chB,e.chBa,e.chP].filter(Boolean).join(', ')||'—'}</div></div>
+          <div style="text-align:right">
+            ${e.Florent?`<div style="font-size:10px;color:var(--mu2)">F: <span style="color:var(--sa)">${e.Florent.toLocaleString('fr')} €</span></div>`:''}
+            ${e.Bruno?`<div style="font-size:10px;color:var(--mu2)">B: <span style="color:var(--sa)">${e.Bruno.toLocaleString('fr')} €</span></div>`:''}
+            ${e.Baptiste?`<div style="font-size:10px;color:var(--mu2)">Ba: <span style="color:var(--sa)">${e.Baptiste.toLocaleString('fr')} €</span></div>`:''}
+            ${e.Partage?`<div style="font-size:10px;color:var(--mu2)">Prt: <span style="color:var(--sa)">${e.Partage.toLocaleString('fr')} €</span></div>`:''}
+          </div>
+        </div>`).join('');
+  }
+}
+
+// ── SAVE DAY (Annabelle) ──
+async function saveDay() {
+  const date = document.getElementById('anna-date').value || new Date().toISOString().slice(0,10);
+  const f  = parseFloat(document.getElementById('ca-florent').value)||0;
+  const b  = parseFloat(document.getElementById('ca-bruno').value)||0;
+  const ba = parseFloat(document.getElementById('ca-baptiste').value)||0;
+  const p  = parseFloat(document.getElementById('ca-partage').value)||0;
+  const chF  = document.getElementById('ch-florent').value;
+  const chB  = document.getElementById('ch-bruno').value;
+  const chBa = document.getElementById('ch-baptiste').value;
+  const chP  = document.getElementById('ch-partage').value;
+
+  if(!f && !b && !ba && !p) { showToast('Aucun montant saisi',true); return; }
+
+  const wk = weekKey(weekOffset);
+  if(!caData[wk]) caData[wk]={Florent:0,Bruno:0,Baptiste:0,Partage:0,entries:[]};
+  if(!caData[wk].entries) caData[wk].entries=[];
+
+  caData[wk].Florent  = (caData[wk].Florent||0)+f;
+  caData[wk].Bruno    = (caData[wk].Bruno||0)+b;
+  caData[wk].Baptiste = (caData[wk].Baptiste||0)+ba;
+  caData[wk].Partage  = (caData[wk].Partage||0)+p;
+  caData[wk].entries.push({date,Florent:f,Bruno:b,Baptiste:ba,Partage:p,chF,chB,chBa,chP});
+
+  // Reset fields
+  ['ca-florent','ca-bruno','ca-baptiste','ca-partage'].forEach(id=>document.getElementById(id).value='');
+  ['ch-florent','ch-bruno','ch-baptiste','ch-partage'].forEach(id=>document.getElementById(id).value='');
+
+  showToast('💾 Enregistrement…');
+  const res = await apiPost('saveCA', {
+    weekKey:wk, Florent:caData[wk].Florent, Bruno:caData[wk].Bruno,
+    Baptiste:caData[wk].Baptiste, Partage:caData[wk].Partage,
+    entries: JSON.stringify(caData[wk].entries)
+  });
+  showToast(res.success ? '✅ CA enregistré dans le Sheet' : '✅ Enregistré localement');
+  render();
+}
+
+// ── COMMANDES ──
+function renderCmds() {
+  const isChef=role==='chef', isAnna=role==='annabelle', isSal=role==='salarie';
+  document.getElementById('v-chef-cmd').style.display=isChef?'block':'none';
+  document.getElementById('v-anna-cmd').style.display=isAnna?'block':'none';
+  document.getElementById('v-sal-cmd').style.display=isSal?'block':'none';
+
+  const pending=cmds.filter(r=>r.status==='pending');
+  const history=cmds.filter(r=>r.status!=='pending');
+
+  const dot=document.getElementById('ndot');
+  if(dot) dot.style.display=pending.length?'inline-block':'none';
+
+  if(isChef) {
+    const pl=document.getElementById('pending-list');
+    pl.innerHTML=!pending.length
+      ?'<div class="empty"><div class="eic">✅</div><div>Aucune demande en attente</div></div>'
+      :pending.map(r=>cmdCard(r,true)).join('');
+
+    // Achats semaine
+    const validated=cmds.filter(r=>r.status==='validated');
+    const totAch=validated.reduce((s,r)=>s+(Number(r.montant)||0),0);
+    const budAch=2500;
+    const pAch=Math.min(100,Math.round(totAch/budAch*100));
+    const bAch=pAch>80?'rd':pAch>60?'yw':'gn';
+    const aAch=pAch>80?'rd':pAch>60?'or':'gn';
+    const msgAch=pAch>80?`🔴 Achats élevés — vérifiez les besoins.`:`✅ Achats sous contrôle.`;
+    const byP={}, byF={};
+    validated.forEach(r=>{ byP[r.auteur]=(byP[r.auteur]||0)+(Number(r.montant)||0); byF[r.fournisseur]=(byF[r.fournisseur]||0)+(Number(r.montant)||0); });
+    const aw=document.getElementById('achats-week');
+    if(aw) aw.innerHTML=`
+      <div class="row"><div class="lbl">Total achats validés</div><div class="val" style="color:var(--bl)">${totAch.toLocaleString('fr')} € HT</div></div>
+      <div class="pbwrap" style="margin:6px 0"><div class="pb ${bAch}" style="width:${pAch}%"></div></div>
+      <div class="abox ${aAch}" style="margin-bottom:8px">${msgAch}</div>
+      ${Object.keys(byP).length?`<div style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;margin-bottom:4px">Par personne</div>${Object.entries(byP).map(([k,v])=>`<div class="row"><div class="lbl">${k}</div><div class="val">${v.toLocaleString('fr')} €</div></div>`).join('')}`:''}
+      ${Object.keys(byF).length?`<div style="font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;margin:6px 0 4px">Par fournisseur</div>${Object.entries(byF).map(([k,v])=>`<div class="row"><div class="lbl">${k}</div><div class="val">${v.toLocaleString('fr')} €</div></div>`).join('')}`:''}
+    `;
+
+    const hc=document.getElementById('history-cmd');
+    hc.innerHTML=!history.length
+      ?'<div class="empty"><div class="eic">📋</div><div>Aucun historique</div></div>'
+      :history.slice(0,6).map(r=>cmdCard(r,false)).join('');
+  }
+
+  if(isAnna) {
+    const ac=document.getElementById('anna-cmd-list');
+    ac.innerHTML=!cmds.length
+      ?'<div class="empty"><div class="eic">📦</div><div>Aucune commande</div></div>'
+      :cmds.slice(0,10).map(r=>cmdCard(r,false)).join('');
+  }
+
+  if(isSal) {
+    const ml=document.getElementById('my-cmd-list');
+    const mine=cmds.filter(r=>r.auteur===currentSal||!r.auteur).slice(0,8);
+    ml.innerHTML=!mine.length
+      ?'<div class="empty"><div class="eic">📦</div><div>Aucune demande</div></div>'
+      :mine.map(r=>cmdCardSmall(r)).join('');
+  }
+}
+
+function cmdCard(r, withAct) {
+  const urgBadge=r.urgence==='s'?'<span class="badge bu">🔴 BLOQUÉ</span>':r.urgence==='u'?'<span class="badge bp">⚠️ URGENT</span>':'';
+  const stBadge=r.status==='pending'?'<span class="badge bp">⏳ Attente</span>':r.status==='validated'?'<span class="badge bv">✓ Validé</span>':'<span class="badge br">✗ Refusé</span>';
+  return `<div class="ccard">
+    <div class="chead">
+      <div><div class="ctit">${r.article}</div><div class="csub">${r.chantier||''} · ${r.auteur||''} · ${r.date||''}</div></div>
+      <div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end">${r.status==='pending'&&urgBadge?urgBadge:''}${r.status!=='pending'?stBadge:urgBadge||stBadge}</div>
+    </div>
+    <div class="cdet"><span class="l">Quantité</span><span class="v">${r.qte||''}</span></div>
+    <div class="cdet"><span class="l">Fournisseur</span><span class="v">${r.fournisseur||''}</span></div>
+    <div class="cdet"><span class="l">Montant estimé</span><span class="camt">${Number(r.montant||0).toLocaleString('fr')} € HT</span></div>
+    ${r.note?`<div class="cdet"><span class="l">Note</span><span class="v">${r.note}</span></div>`:''}
+    ${r.refuseReason?`<div style="background:rgba(192,39,26,.1);border-radius:6px;padding:7px;font-size:11px;color:var(--rd2);margin-top:7px">Motif : ${r.refuseReason}</div>`:''}
+    ${withAct?`<div class="bgrp"><button class="btnval" onclick="valCmd(${JSON.stringify(r.id)})">✓ Valider</button><button class="btnref" onclick="refCmd(${JSON.stringify(r.id)})">✗ Refuser</button></div>`:''}
+  </div>`;
+}
+
+function cmdCardSmall(r) {
+  const sc=r.status==='pending'?'bp':r.status==='validated'?'bv':'br';
+  const st=r.status==='pending'?'⏳':r.status==='validated'?'✓':'✗';
+  return `<div class="ccard">
+    <div class="chead"><div><div class="ctit" style="font-size:12px">${r.article}</div><div class="csub">${r.chantier||''} · ${r.qte||''}</div></div><span class="badge ${sc}">${st}</span></div>
+    <div class="cdet"><span class="l">Montant</span><span class="camt">${Number(r.montant||0).toLocaleString('fr')} € HT</span></div>
+    ${r.refuseReason?`<div style="font-size:11px;color:var(--rd2);margin-top:5px">✗ ${r.refuseReason}</div>`:''}
+  </div>`;
+}
+
+async function valCmd(id) {
+  const r=cmds.find(x=>String(x.id)===String(id));
+  if(!r) return;
+  r.status='validated';
+  const ch=chantiers.find(c=>c.nom===r.chantier);
+  if(ch){ ch.achats=(Number(ch.achats)||0)+(Number(r.montant)||0); apiPost('updateChantier',{id:ch.id,achats:ch.achats}); }
+  const res=await apiPost('updateCommande',{id:r.id,status:'validated'});
+  showToast(res.success?'✓ Commande validée et enregistrée':'✓ Validée localement');
+  // WA
+  const msg=encodeURIComponent(`✅ COMMANDE VALIDÉE — B.FIORE\n\nArticle : ${r.article}\nChantier : ${r.chantier||''}\nFournisseur : ${r.fournisseur||''}\nMontant : ${r.montant||0} € HT\n\nVous pouvez passer la commande.`);
+  showWA([{num:'33672795829',lbl:'📲 Alerter Baptiste'},{num:'33625892516',lbl:'📲 Vous alerter'}],msg);
+  render();
+}
+
+async function refCmd(id) {
+  const reason=prompt('Motif du refus :')||'Non justifié';
+  const r=cmds.find(x=>String(x.id)===String(id));
+  if(!r) return;
+  r.status='refused'; r.refuseReason=reason;
+  const res=await apiPost('updateCommande',{id:r.id,status:'refused',refuseReason:reason});
+  showToast(res.success?'Refus enregistré':'Refusé localement',!res.success);
+  render();
+}
+
+// ── CHANTIERS ──
+function renderChantiers() {
+  // Affichage selon rôle
+  const isChef=role==='chef', isAnna=role==='annabelle';
+  const vChef=document.getElementById('v-chef-ch');
+  const vAnna=document.getElementById('v-anna-ch');
+  if(vChef) vChef.style.display=isChef?'block':'none';
+  if(vAnna) vAnna.style.display=isAnna?'block':'none';
+
+  const html = !chantiers.length
+    ?'<div class="empty"><div class="eic">🏗️</div><div>Aucun chantier — Annabelle en crée un</div></div>'
+    :chantiers.map(c=>{
+      const pct=Math.min(100,Math.round((Number(c.achats)||0)/(Number(c.budget)||1)*100));
+      const over=(Number(c.achats)||0)>(Number(c.budget)||0);
+      return `<div class="chitem">
+        <div class="chname">${c.nom}</div>
+        <div class="chmeta">${c.tech||''} · Devis : ${Number(c.devis||0).toLocaleString('fr')} € HT</div>
+        <div class="chamts">
+          <div class="chab"><div class="chal">Budget mat.</div><div class="chav">${Number(c.budget||0).toLocaleString('fr')} €</div></div>
+          <div class="chab"><div class="chal">Achats réels</div><div class="chav ${over?'ov':'ok'}">${Number(c.achats||0).toLocaleString('fr')} €</div></div>
+          <div class="chab"><div class="chal">Écart</div><div class="chav ${over?'ov':'ok'}">${over?'+':''}${((Number(c.achats)||0)-(Number(c.budget)||0)).toLocaleString('fr')} €</div></div>
+        </div>
+        <div class="pbwrap" style="margin-top:6px"><div class="pb ${over?'rd':'gn'}" style="width:${pct}%"></div></div>
+        <div style="font-size:9px;color:var(--mu);margin-top:2px">${pct}% du budget matériaux</div>
+      </div>`;
+    }).join('');
+
+  const cl=document.getElementById('ch-list');
+  if(cl) cl.innerHTML=html;
+  const cla=document.getElementById('ch-list-anna');
+  if(cla) cla.innerHTML=html;
+
+  // Remplir aussi les selects chantiers dans la saisie CA Annabelle
+  const chOpts='<option value="">— chantier —</option>'+chantiers.map(c=>`<option value="${c.nom}">${c.nom}</option>`).join('');
+  ['florent','bruno','baptiste','partage'].forEach(n=>{
+    const el=document.getElementById('ch-'+n);
+    if(el) el.innerHTML=chOpts;
+  });
+}
+
+// ── TABLEAU ──
+function renderTableau() {
+  const mt=monthTotals();
+  const el=document.getElementById('tb-ca');
+  if(el) el.textContent=mt.total.toLocaleString('fr')+' €';
+  const ach=cmds.filter(r=>r.status==='validated').reduce((s,r)=>s+(Number(r.montant)||0),0);
+  const ea=document.getElementById('tb-ach');
+  if(ea) ea.textContent=ach.toLocaleString('fr')+' €';
+  const pm=Math.min(100,Math.round(mt.total/OBJ_MOIS*100));
+  const bm=pm>=100?'gn':pm>=70?'yw':'rd';
+  const tp=document.getElementById('tb-prog');
+  if(tp) tp.innerHTML=`
+    <div class="row"><div class="lbl">CA MO facturé ce mois</div><div class="val" style="color:var(--bl)">${mt.total.toLocaleString('fr')} €</div></div>
+    <div class="row"><div class="lbl">Objectif mensuel MO</div><div class="val">${OBJ_MOIS.toLocaleString('fr')} €</div></div>
+    <div class="pbwrap" style="margin:7px 0"><div class="pb ${bm}" style="width:${pm}%"></div></div>
+    <div style="font-size:9px;color:var(--mu)">${pm}% de l'objectif MO mensuel</div>
+    <div class="abox yw" style="margin-top:8px;font-size:11px">
+      💡 La MO (${OBJ_MOIS.toLocaleString('fr')} €/mois) est une partie de l'objectif global de 63 000 €/mois — qui inclut aussi marge matériaux + forfaits déplacements.
+    </div>
+  `;
+}
+
+// ── MODALS ──
+function openM(id) {
+  if(id==='m-cmd') {
+    const sel=document.getElementById('req-ch');
+    sel.innerHTML='<option value="">— sélectionner —</option>'
+      +chantiers.map(c=>`<option value="${c.nom}">${c.nom}</option>`).join('')
+      +'<option value="__libre__">✏️ Autre (saisie libre)</option>';
+    document.getElementById('req-ch-libre').style.display='none';
+    document.getElementById('req-ch-libre').value='';
+    selUrg_val='n';
+    document.querySelectorAll('.ubtn').forEach(b=>b.className='ubtn');
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function onChantierChange(val) {
+  const libre=document.getElementById('req-ch-libre');
+  libre.style.display = val==='__libre__' ? 'block' : 'none';
+  if(val!=='__libre__') libre.value='';
+}
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+
+function selUrg(v,el){
+  selUrg_val=v;
+  document.querySelectorAll('.ubtn').forEach(b=>b.className='ubtn');
+  el.className=`ubtn s${v}`;
+}
+
+async function submitCmd(){
+  const art=document.getElementById('req-art').value.trim();
+  const qte=document.getElementById('req-qte').value.trim();
+  if(!art||!qte){showToast('Remplissez les champs requis',true);return;}
+  const selVal=document.getElementById('req-ch').value;
+  const chantierVal = selVal==='__libre__'
+    ? (document.getElementById('req-ch-libre').value.trim() || '—')
+    : (selVal || '—');
+  const newCmd={
+    id:nextCmdId++,
+    chantier:chantierVal,
+    article:art, qte,
+    fournisseur:document.getElementById('req-four').value,
+    montant:parseFloat(document.getElementById('req-amt').value)||0,
+    urgence:selUrg_val,
+    note:document.getElementById('req-note').value,
+    status:'pending',
+    date:new Date().toLocaleDateString('fr'),
+    auteur:currentSal,
+  };
+  cmds.unshift(newCmd);
+  closeM('m-cmd');
+  ['req-art','req-qte','req-amt','req-note'].forEach(i=>document.getElementById(i).value='');
+
+  const res=await apiPost('saveCommande',newCmd);
+  if(res.success && res.id) newCmd.id=res.id;
+
+  const urgLbl=selUrg_val==='s'?'🔴 CHANTIER BLOQUÉ':selUrg_val==='u'?'⚠️ URGENT':'📦 Nouvelle demande';
+  const msg=encodeURIComponent(`${urgLbl} — B.FIORE\n\nDe : ${currentSal}\nChantier : ${newCmd.chantier||'—'}\nArticle : ${art} (${qte})\nFournisseur : ${newCmd.fournisseur}\nMontant estimé : ${newCmd.montant} € HT${newCmd.note?'\nNote : '+newCmd.note:''}\n\nOuvrez l'outil pour valider ou refuser.`);
+  showToast(res.success?'📦 Demande enregistrée':'📦 Demande envoyée');
+  showWA([{num:'33672795829',lbl:'📲 Alerter Baptiste'},{num:'33625892516',lbl:'📲 Alerter (vous)'}],msg);
+  render();
+}
+
+async function submitCh(){
+  const nom=document.getElementById('ch-nom').value.trim();
+  if(!nom){showToast('Nom du chantier requis',true);return;}
+  const newCh={
+    id:nextChId++, nom, client:document.getElementById('ch-cli').value,
+    devis:parseFloat(document.getElementById('ch-dev').value)||0,
+    budget:parseFloat(document.getElementById('ch-bud').value)||0,
+    achats:0, tech:document.getElementById('ch-tec').value,
+  };
+  chantiers.push(newCh);
+  closeM('m-ch');
+  ['ch-nom','ch-cli','ch-dev','ch-bud'].forEach(i=>document.getElementById(i).value='');
+  const res=await apiPost('saveChantier',newCh);
+  if(res.success && res.id) newCh.id=res.id;
+  showToast(res.success?'🏗️ Chantier enregistré':'🏗️ Chantier créé');
+  render();
+}
+
+// ── WHATSAPP ──
+function showWA(contacts, msg) {
+  setTimeout(()=>{
+    const ov=document.createElement('div');
+    ov.className='moverlay open';
+    ov.innerHTML=`<div class="modal">
+      <div class="mtitle">📲 Envoyer l'alerte</div>
+      <div class="note" style="margin-bottom:12px">Ouvrez votre groupe WhatsApp "B.FIORE Commandes" et collez le message — ou envoyez à chaque personne séparément.</div>
+      <button onclick="copyMsg(decodeURIComponent('${msg}'),this)" class="btnp" style="margin-bottom:8px;background:var(--dk3);border:1px solid var(--dk3);">📋 Copier le message</button>
+      ${contacts.map(c=>`<a href="https://wa.me/${c.num}?text=${msg}" target="_blank" style="display:block;background:#25D366;color:#fff;text-align:center;padding:12px;border-radius:8px;font-weight:600;text-decoration:none;margin-bottom:8px">${c.lbl}</a>`).join('')}
+      <button class="btns" onclick="this.closest('.moverlay').remove()">Fermer</button>
+    </div>`;
+    ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+    document.body.appendChild(ov);
+  },300);
+}
+
+function copyMsg(text, btn) {
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='✅ Message copié !';
+    setTimeout(()=>btn.textContent='📋 Copier le message',2000);
+  }).catch(()=>{
+    btn.textContent='⚠ Copiez manuellement';
+  });
+}
+
+// ── TOAST ──
+function showToast(msg,err=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(err?' err':'')+' show';
+  setTimeout(()=>t.className='toast'+(err?' err':''),2500);
+}
+
+// ── INIT ──
+document.querySelectorAll('.moverlay').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});
+});
+
+buildRoleToggle();
+buildNav();
+loadAll();
+</script>
+</body>
+</html>
